@@ -5,7 +5,8 @@ on:
     - cron: "10 18 * * *"
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: write
 
 concurrency:
   group: shared-execution-lock
@@ -13,13 +14,11 @@ concurrency:
 
 jobs:
   build:
-    permissions:
-      contents: write
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: luiz1361/github-profile-3d-contrib@f234ae01c07dcb685fd5f259ffc24bacb1fe7314
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
+      - uses: luiz1361/github-profile-3d-contrib@f234ae01c07dcb685fd5f259ffc24bacb1fe7314 # ratchet:luiz1361/github-profile-3d-contrib@v0.9.2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
@@ -30,7 +29,7 @@ jobs:
           mv profile-3d-contrib/profile-night-green.svg contribution-3d-animation/dark.svg
           mv profile-3d-contrib/profile-green.svg contribution-3d-animation/light.svg
           rm -rf profile-3d-contrib
-          git add -- contribution-3d-animation/
+          git add -A .
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
