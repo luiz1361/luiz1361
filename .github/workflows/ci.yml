@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  shared-ci:
+    name: Profile checks
+    uses: jae-labs/.github/.github/workflows/reusable-ci-baseline.yml@main
+    permissions:
+      contents: read
+      pull-requests: read
+
+  ci-gate:
+    name: CI Gate
+    if: ${{ always() }}
+    needs: [shared-ci]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require all CI jobs to succeed
+        uses: jae-labs/.github/.github/actions/ci-gate-results@b9550c89f28d5592fb81c81a12dbd2d5527b002c
+        with:
+          expected: >-
+            {
+              "shared-ci": "success"
+            }
+          actual: >-
+            {
+              "shared-ci": "${{ needs.shared-ci.result }}"
+            }
